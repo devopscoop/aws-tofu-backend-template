@@ -116,6 +116,14 @@ resource "aws_s3_bucket_lifecycle_configuration" "state" {
       noncurrent_days = var.noncurrent_version_expiration_days
     }
 
+    # Every unlock deletes the lock file, which on a versioned bucket leaves a
+    # delete marker. Once the lock versions behind it have expired, the marker
+    # is all that's left of the key, and S3 keeps it forever unless told
+    # otherwise. Enough of them slow down listing the bucket.
+    expiration {
+      expired_object_delete_marker = true
+    }
+
     abort_incomplete_multipart_upload {
       days_after_initiation = 7
     }
@@ -259,6 +267,14 @@ resource "aws_s3_bucket_lifecycle_configuration" "replica" {
 
     noncurrent_version_expiration {
       noncurrent_days = var.noncurrent_version_expiration_days
+    }
+
+    # Every unlock deletes the lock file, which on a versioned bucket leaves a
+    # delete marker. Once the lock versions behind it have expired, the marker
+    # is all that's left of the key, and S3 keeps it forever unless told
+    # otherwise. Enough of them slow down listing the bucket.
+    expiration {
+      expired_object_delete_marker = true
     }
 
     abort_incomplete_multipart_upload {
