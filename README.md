@@ -31,7 +31,8 @@ What the bucket gets:
   destroy` refuses to delete the state or the keys that decrypt it
   unless you deliberately remove the guards.
 - **Lifecycle rule** expiring noncurrent state versions after 90 days
-  (configurable) so versioning doesn't accumulate cost forever.
+  (configurable) and removing the delete markers that lock files leave
+  behind, so versioning doesn't accumulate cost forever.
 - **Cross-region replica** — every write is replicated to a second
   bucket in `replica_region` (default `us-west-2`), so the state
   survives losing the primary region. See
@@ -122,11 +123,10 @@ module "state" {
 
 The replica is hardened like the source bucket: versioning, its own
 customer-managed KMS key in the replica region, TLS-only, public access
-blocked, `prevent_destroy`, and the same noncurrent-version lifecycle
-rule. Delete markers are replicated too, so the replica tracks the
-source, including lock files being removed on unlock. The
-added cost is a second KMS key (~$1/month) plus storage and transfer
-for a few KB per state write.
+blocked, `prevent_destroy`, and the same lifecycle rule. Delete markers
+are replicated too, so the replica tracks the source, including lock
+files being removed on unlock. The added cost is a second KMS key
+(~$1/month) plus storage and transfer for a few KB per state write.
 
 - **Enabling on an existing bucket:** S3 replication only covers objects
   written after it's turned on. The current state reaches the replica on
